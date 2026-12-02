@@ -16,6 +16,7 @@ await esbuild.build({
   platform: "node",
   outfile: path.join(outDir, "sort.mjs"),
   logLevel: "error",
+  alias: { obsidian: path.join(root, "tests/fakes/obsidian.mjs") },
 });
 const { resultOrder, isSortOrder } = await import(pathToFileURL(path.join(outDir, "sort.mjs")).href);
 

@@ -17,6 +17,7 @@ import { CRISP_SEARCH_ICON, CRISP_SEARCH_ICON_SVG, PANEL_MENU_ICON, PANEL_MENU_I
 import { discoverVaultCrispLicenses, verifyLicenseCode } from "./license";
 import { ActivationOutcome, LicenseController, LicenseResult } from "./license-controller";
 import { searchEntitled } from "./entitlement";
+import { t } from "./i18n";
 import { LauncherModal } from "./modal";
 import { ProviderRegistry, SEARCH_PROVIDER_API_VERSION, SearchProvider } from "./providers";
 import { CrispSearchSettingTab } from "./settings-tab";
@@ -179,13 +180,13 @@ export default class CrispSearchPlugin extends Plugin {
     addIcon(SCOPE_ORB_ICON, SCOPE_ORB_ICON_SVG);
     this.settingTab = new CrispSearchSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
-    this.addCommand({ id: "open", name: "打开搜索面板", callback: () => this.openLauncher() });
+    this.addCommand({ id: "open", name: t("打开搜索面板", "Open search panel"), callback: () => this.openLauncher() });
     this.addCommand({
       id: "rebuild-index",
-      name: "重建搜索索引",
+      name: t("重建搜索索引", "Rebuild search index"),
       callback: () => {
         if (searchEntitled(this)) void this.rebuildIndex();
-        else new Notice("Crisp Search 需要激活后才能使用");
+        else new Notice(t("Crisp Search 需要激活后才能使用", "Crisp Search needs to be activated before use"));
       },
     });
     this.addRibbonIcon(CRISP_SEARCH_ICON, "Crisp Search", () => this.openLauncher());
@@ -236,7 +237,7 @@ export default class CrispSearchPlugin extends Plugin {
         console.debug("Crisp Search settings save failed", error);
         if (!this.saveErrorShown) {
           this.saveErrorShown = true;
-          new Notice("Crisp Search：设置没有写入磁盘，重启后会丢失。下次修改时会再试。");
+          new Notice(t("Crisp Search：设置没有写入磁盘，重启后会丢失。下次修改时会再试。", "Crisp Search: settings were not written to disk and will be lost on restart. It will try again on the next change."));
         }
         return false;
       }
@@ -295,11 +296,18 @@ export default class CrispSearchPlugin extends Plugin {
     if (raw !== undefined) return;
     const result = await preserveUnreadableData(this.app.vault?.adapter, `${this.manifest?.dir}/data.json`);
     if (result.state === "preserved") {
-      new Notice(`Crisp Search 的设置文件无法读取，已备份为 ${result.backupPath.split("/").pop()} 并恢复默认设置。`, 12000);
+      const backupName = result.backupPath.split("/").pop();
+      new Notice(
+        t(
+          `Crisp Search 的设置文件无法读取，已备份为 ${backupName} 并恢复默认设置。`,
+          `Crisp Search: settings file could not be read. Backed up as ${backupName} and restored defaults.`,
+        ),
+        12000,
+      );
     } else if (result.state === "failed") {
       this.dataWriteBlocked = true;
       console.error("Crisp Search could not back up unreadable data.json", result.error);
-      new Notice("Crisp Search 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。", 0);
+      new Notice(t("Crisp Search 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。", "Crisp Search: settings file could not be read or backed up. To protect the original file, settings won't be saved this session."), 0);
     }
   }
 

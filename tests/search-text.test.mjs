@@ -7,6 +7,7 @@ async function load(module) {
   const build = await esbuild.build({
     entryPoints: [new URL(`../src/${module}.ts`, import.meta.url).pathname],
     bundle: true, format: "esm", platform: "node", write: false, logLevel: "error",
+    alias: { obsidian: new URL("./fakes/obsidian.mjs", import.meta.url).pathname },
   });
   return import(`data:text/javascript;base64,${Buffer.from(build.outputFiles[0].text).toString("base64")}`);
 }

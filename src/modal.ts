@@ -31,6 +31,7 @@ import { ProviderIndex, ProviderMatch, ProviderScope, SearchProvider, loadEntrie
 import { SORT_ORDERS, SortOrder, resultOrder } from "./sort";
 import { searchText } from "./search-text";
 import { searchEntitled } from "./entitlement";
+import { t } from "./i18n";
 
 const RECENT_LIMIT = 8;
 // Commands shown among note results; the ">" prefix lists all of them.
@@ -99,7 +100,7 @@ interface SuggestItem {
 // An installed plugin, core or community: open its settings, list its commands, switch it on or off.
 interface PluginItem {
   type: "plugin";
-  section: "插件";
+  section: string;
   plugin: PluginEntry;
   match: CommandMatch;
 }
@@ -107,7 +108,7 @@ interface PluginItem {
 // One of Obsidian's own settings pages.
 interface SettingItem {
   type: "setting";
-  section: "设置";
+  section: string;
   page: SettingPage;
   match: CommandMatch;
 }
@@ -282,27 +283,27 @@ export class LauncherModal extends Modal {
     super(app);
     this.plugin = plugin;
     this.fileActions = [
-      { label: "打开", icon: "file-input", keys: MODE_KEYS.current, run: (item) => void this.openFile(item, "current") },
-      { label: "在新标签页打开", icon: "plus-square", keys: MODE_KEYS.tab, run: (item) => void this.openFile(item, "tab") },
-      { label: "在右侧打开", icon: "columns-2", keys: MODE_KEYS.split, run: (item) => void this.openFile(item, "split") },
-      { label: "插入链接", icon: "link-2", keys: INSERT_KEYS, run: (item) => this.insertLink(item) },
-      { label: "复制链接", icon: "link", keys: [], run: (item) => this.copyLink(item) },
+      { label: t("打开", "Open"), icon: "file-input", keys: MODE_KEYS.current, run: (item) => void this.openFile(item, "current") },
+      { label: t("在新标签页打开", "Open in new tab"), icon: "plus-square", keys: MODE_KEYS.tab, run: (item) => void this.openFile(item, "tab") },
+      { label: t("在右侧打开", "Open to the right"), icon: "columns-2", keys: MODE_KEYS.split, run: (item) => void this.openFile(item, "split") },
+      { label: t("插入链接", "Insert link"), icon: "link-2", keys: INSERT_KEYS, run: (item) => this.insertLink(item) },
+      { label: t("复制链接", "Copy link"), icon: "link", keys: [], run: (item) => this.copyLink(item) },
     ];
     this.commandActions = [
-      { label: "运行", icon: "play", keys: ["↵"], run: (item) => this.runCommand(item) },
-      { label: "设置快捷键", icon: "keyboard", keys: [], run: (item) => this.setHotkey(item) },
-      { label: "复制命令 ID", icon: "copy", keys: [], run: (item) => this.copyCommandId(item) },
+      { label: t("运行", "Run"), icon: "play", keys: ["↵"], run: (item) => this.runCommand(item) },
+      { label: t("设置快捷键", "Set hotkey"), icon: "keyboard", keys: [], run: (item) => this.setHotkey(item) },
+      { label: t("复制命令 ID", "Copy command ID"), icon: "copy", keys: [], run: (item) => this.copyCommandId(item) },
     ];
     this.createActions = [
-      { label: "新建笔记", icon: "file-plus", keys: MODE_KEYS.current, run: (item) => void this.createNote(item, "current") },
-      { label: "在新标签页新建", icon: "plus-square", keys: MODE_KEYS.tab, run: (item) => void this.createNote(item, "tab") },
-      { label: "在右侧新建", icon: "columns-2", keys: MODE_KEYS.split, run: (item) => void this.createNote(item, "split") },
+      { label: t("新建笔记", "New note"), icon: "file-plus", keys: MODE_KEYS.current, run: (item) => void this.createNote(item, "current") },
+      { label: t("在新标签页新建", "Create in new tab"), icon: "plus-square", keys: MODE_KEYS.tab, run: (item) => void this.createNote(item, "tab") },
+      { label: t("在右侧新建", "Create to the right"), icon: "columns-2", keys: MODE_KEYS.split, run: (item) => void this.createNote(item, "split") },
     ];
-    this.suggestActions = [{ label: "添加筛选", icon: "list-filter", keys: ["↵"], run: (item) => this.applySuggestion(item) }];
-    this.moreActions = [{ label: "在 Obsidian 搜索中查看", icon: "search", keys: ["↵"], run: () => this.openGlobalSearch() }];
+    this.suggestActions = [{ label: t("添加筛选", "Add filter"), icon: "list-filter", keys: ["↵"], run: (item) => this.applySuggestion(item) }];
+    this.moreActions = [{ label: t("在 Obsidian 搜索中查看", "View in Obsidian search"), icon: "search", keys: ["↵"], run: () => this.openGlobalSearch() }];
     this.queryActions = [
-      { label: "搜索", icon: "search", keys: ["↵"], run: (item) => this.searchAgain(item) },
-      { label: "从最近搜索中移除", icon: "x", keys: [], run: (item) => this.forgetQuery(item) },
+      { label: t("搜索", "Search"), icon: "search", keys: ["↵"], run: (item) => this.searchAgain(item) },
+      { label: t("从最近搜索中移除", "Remove from recent searches"), icon: "x", keys: [], run: (item) => this.forgetQuery(item) },
     ];
   }
 
@@ -331,11 +332,11 @@ export class LauncherModal extends Modal {
       cls: "crisp-search-input",
       type: "text",
       attr: {
-        placeholder: "搜索笔记、内容和命令，输入 / 筛选",
+        placeholder: t("搜索笔记、内容和命令，输入 / 筛选", "Search notes, content and commands; type / to filter"),
         spellcheck: "false",
         enterkeyhint: "go",
         role: "combobox",
-        "aria-label": "搜索笔记、内容和命令",
+        "aria-label": t("搜索笔记、内容和命令", "Search notes, content and commands"),
         "aria-expanded": "true",
         "aria-autocomplete": "list",
         "aria-controls": `${this.idPrefix}-list`,
@@ -367,17 +368,17 @@ export class LauncherModal extends Modal {
 
     if (!Platform.isMobile) {
       const tools = this.modalEl.createDiv("crisp-search-footer is-start");
-      const menuButton = tools.createDiv({ cls: "crisp-search-footer-icon", attr: { "aria-label": "排序、索引与设置", "data-tooltip-position": "top" } });
+      const menuButton = tools.createDiv({ cls: "crisp-search-footer-icon", attr: { "aria-label": t("排序、索引与设置", "Sort, index and settings"), "data-tooltip-position": "top" } });
       setIcon(menuButton, PANEL_MENU_ICON);
       menuButton.addEventListener("click", () => this.showPanelMenu(menuButton));
 
       const footer = this.modalEl.createDiv("crisp-search-footer");
       const open = footer.createDiv("crisp-search-footer-action");
-      this.primaryLabel = open.createSpan({ text: "打开" });
+      this.primaryLabel = open.createSpan({ text: t("打开", "Open") });
       renderKeys(open, ["↵"]);
       open.addEventListener("click", () => this.runAction(0));
       const more = footer.createDiv("crisp-search-footer-action");
-      more.createSpan({ text: "操作" });
+      more.createSpan({ text: t("操作", "Actions") });
       renderKeys(more, [MOD, "K"]);
       more.addEventListener("click", () => this.toggleActions());
     }
@@ -498,9 +499,9 @@ export class LauncherModal extends Modal {
     const { ready, namesReady, indexed, total, failed } = this.plugin;
     if (!searchEntitled(this.plugin)) this.statusEl.setText("");
     // Names are searchable once the first pass is done; only bodies are still coming.
-    else if (!ready) this.statusEl.setText(namesReady ? `正文索引中 ${indexed}/${total}` : "正在读取文件名…");
-    else this.statusEl.setText(failed.length ? `${failed.length} 个文件未能索引` : "");
-    this.statusEl.setAttr("title", ready && failed.length ? `${failed.slice(0, 20).join("\n")}\n\n运行「重建搜索索引」重试` : "");
+    else if (!ready) this.statusEl.setText(namesReady ? t(`正文索引中 ${indexed}/${total}`, `Indexing content ${indexed}/${total}`) : t("正在读取文件名…", "Reading file names…"));
+    else this.statusEl.setText(failed.length ? t(`${failed.length} 个文件未能索引`, `${failed.length} ${failed.length === 1 ? "file" : "files"} could not be indexed`) : "");
+    this.statusEl.setAttr("title", ready && failed.length ? `${failed.slice(0, 20).join("\n")}\n\n${t("运行「重建搜索索引」重试", "Run \"Rebuild search index\" to retry")}` : "");
   }
 
   private modeFor(evt: MouseEvent | KeyboardEvent): OpenMode {
@@ -669,8 +670,8 @@ export class LauncherModal extends Modal {
     this.listEl.empty();
     this.input.removeAttribute("aria-activedescendant");
     const locked = this.listEl.createDiv("crisp-search-locked");
-    locked.createDiv({ text: "Crisp Search 需要激活后才能搜索" });
-    const button = locked.createEl("button", { cls: "crisp-search-locked-button", text: "输入授权码" });
+    locked.createDiv({ text: t("Crisp Search 需要激活后才能搜索", "Crisp Search needs to be activated to search") });
+    const button = locked.createEl("button", { cls: "crisp-search-locked-button", text: t("输入授权码", "Enter license key") });
     button.addEventListener("click", () => {
       this.close();
       this.plugin.openSettings();
@@ -707,12 +708,12 @@ export class LauncherModal extends Modal {
       if (!(file instanceof TFile) || this.plugin.isIgnored(file.path)) continue;
       // The attachment tab lists recent attachments, the note and content tabs recent notes.
       if (this.tab !== "all" && (this.tab === "attachments") === isNote(file.extension)) continue;
-      items.push({ type: "file", section: "最近", file });
+      items.push({ type: "file", section: t("最近", "Recent"), file });
       if (items.length >= RECENT_LIMIT) break;
     }
     if (this.tab !== "all") return items;
     for (const query of this.plugin.recentQueries.slice(0, RECENT_QUERY_SHOWN)) {
-      items.push({ type: "query", section: "最近搜索", query });
+      items.push({ type: "query", section: t("最近搜索", "Recent searches"), query });
     }
     return items;
   }
@@ -756,10 +757,10 @@ export class LauncherModal extends Modal {
     for (const result of page.results) {
       const file = this.app.vault.getAbstractFileByPath(result.path);
       if (!(file instanceof TFile)) continue;
-      if (first.includes(result.path)) learned.push({ type: "file", section: "常用", file, result });
-      else if (result.kind === "title") titles.push({ type: "file", section: "笔记", file, result });
-      else if (result.kind === "folder") folders.push({ type: "file", section: "所在文件夹", file, result });
-      else bodies.push({ type: "file", section: "内容", file, result });
+      if (first.includes(result.path)) learned.push({ type: "file", section: t("常用", "Frequent"), file, result });
+      else if (result.kind === "title") titles.push({ type: "file", section: t("笔记", "Notes"), file, result });
+      else if (result.kind === "folder") folders.push({ type: "file", section: t("所在文件夹", "Folders"), file, result });
+      else bodies.push({ type: "file", section: t("内容", "Content"), file, result });
     }
     const mixed = scope === "all" && query && !this.filters.length;
     const commands = mixed
@@ -769,7 +770,7 @@ export class LauncherModal extends Modal {
     if (page.total > page.results.length) {
       const shown = page.results.length;
       if (this.globalSearch()) items.push({ type: "more", section: "", shown, total: page.total });
-      else this.cutNotice = `共 ${page.total.toLocaleString()} 条结果，这里显示前 ${shown} 条`;
+      else this.cutNotice = t(`共 ${page.total.toLocaleString()} 条结果，这里显示前 ${shown} 条`, `${page.total.toLocaleString()} results, showing the first ${shown}`);
     }
     // A note already named this way is the result to open, not one to create again.
     const name = scope === "all" || scope === "notes" ? newNoteName(query, this.app.vault.getFiles()) : "";
@@ -831,10 +832,10 @@ export class LauncherModal extends Modal {
     const { plugins, pages, pluginIndex, pageIndex } = this.hostEntries();
     const items: Item[] = [];
     for (const match of pluginIndex.search(query).slice(0, limit)) {
-      items.push({ type: "plugin", section: "插件", plugin: plugins.get(match.id)!, match });
+      items.push({ type: "plugin", section: t("插件", "Plugins"), plugin: plugins.get(match.id)!, match });
     }
     for (const match of pageIndex.search(query).slice(0, limit)) {
-      items.push({ type: "setting", section: "设置", page: pages.get(match.id)!, match });
+      items.push({ type: "setting", section: t("设置", "Settings"), page: pages.get(match.id)!, match });
     }
     return items;
   }
@@ -848,12 +849,12 @@ export class LauncherModal extends Modal {
     const pinned = query ? [] : pinnedCommandIds(this.app).filter((id) => commands.has(id));
     for (const id of pinned) {
       const command = commands.get(id)!;
-      items.push({ type: "command", section: "置顶", command, match: { id, name: command.name, score: 0, ranges: [] } });
+      items.push({ type: "command", section: t("置顶", "Pinned"), command, match: { id, name: command.name, score: 0, ranges: [] } });
     }
     for (const match of this.commandIndex.search(query, recent)) {
       if (items.length >= limit) break;
       if (pinned.includes(match.id)) continue;
-      const section = !query && recent.includes(match.id) ? "最近使用" : "命令";
+      const section = !query && recent.includes(match.id) ? t("最近使用", "Recently used") : t("命令", "Commands");
       items.push({ type: "command", section, command: commands.get(match.id)!, match });
     }
     return items;
@@ -871,8 +872,8 @@ export class LauncherModal extends Modal {
       const providerTab = scopeProvider(this.tab);
       if (query || commandMode || this.drill || this.filters.length || providerTab !== null) {
         const text = providerTab !== null
-          ? this.providerIndexes.has(providerTab) ? "没有结果" : "正在读取…"
-          : commandMode || this.plugin.ready ? "没有结果" : "正在建立索引…";
+          ? this.providerIndexes.has(providerTab) ? t("没有结果", "No results") : t("正在读取…", "Reading…")
+          : commandMode || this.plugin.ready ? t("没有结果", "No results") : t("正在建立索引…", "Building index…");
         this.listEl.createDiv({ cls: "crisp-search-empty", text });
       }
       if (this.items.length === 0) return;
@@ -913,7 +914,7 @@ export class LauncherModal extends Modal {
     const header = this.listEl.createDiv({ cls: "crisp-search-section", text });
     if (!this.drill) return;
     header.addClass("is-drill");
-    setIcon(header.createSpan({ cls: "crisp-search-section-back", attr: { "aria-label": "返回" } }), "chevron-left");
+    setIcon(header.createSpan({ cls: "crisp-search-section-back", attr: { "aria-label": t("返回", "Back") } }), "chevron-left");
     header.prepend(header.lastChild!);
   }
 
@@ -949,8 +950,8 @@ export class LauncherModal extends Modal {
     const accessory = [file.extension === "md" ? "" : file.extension.toUpperCase(), folders].filter(Boolean).join(" · ");
     if (accessory) row.createDiv({ cls: "crisp-search-item-accessory", text: accessory, attr: { title: file.path } });
     if (hasMoreHits(item)) {
-      const hits = row.createDiv({ cls: "crisp-search-item-hits", attr: { "aria-label": "查看全部命中" } });
-      hits.createSpan({ text: `${hitLabel(result!.hitCount!)} 行` });
+      const hits = row.createDiv({ cls: "crisp-search-item-hits", attr: { "aria-label": t("查看全部命中", "Show all matches") } });
+      hits.createSpan({ text: t(`${hitLabel(result!.hitCount!)} 行`, `${hitLabel(result!.hitCount!)} ${result!.hitCount === 1 ? "line" : "lines"}`) });
       setIcon(hits.createSpan("crisp-search-item-hits-icon"), "chevron-right");
     }
     return row;
@@ -962,7 +963,7 @@ export class LauncherModal extends Modal {
     const text = row.createDiv("crisp-search-item-text");
     renderHighlighted(text.createSpan("crisp-search-item-title"), item.match.name, item.match.ranges);
     if (plugin.description) text.createSpan({ cls: "crisp-search-item-subtitle", text: plugin.description });
-    const state = [plugin.core ? "核心插件" : "", plugin.enabled ? "" : "已停用"].filter(Boolean).join(" · ");
+    const state = [plugin.core ? t("核心插件", "Core plugin") : "", plugin.enabled ? "" : t("已停用", "Disabled")].filter(Boolean).join(" · ");
     if (state) row.createDiv({ cls: "crisp-search-item-accessory", text: state });
     return row;
   }
@@ -970,7 +971,7 @@ export class LauncherModal extends Modal {
   private renderSettingRow(item: SettingItem, index: number): HTMLElement {
     const row = this.createRow(index, "settings");
     renderHighlighted(row.createDiv("crisp-search-item-text").createSpan("crisp-search-item-title"), item.match.name, item.match.ranges);
-    row.createDiv({ cls: "crisp-search-item-accessory", text: "设置" });
+    row.createDiv({ cls: "crisp-search-item-accessory", text: t("设置", "Settings") });
     return row;
   }
 
@@ -990,7 +991,7 @@ export class LauncherModal extends Modal {
     const text = item.kind === "tag" ? `#${item.value}` : item.value;
     row.createDiv("crisp-search-item-text").createSpan({ cls: "crisp-search-item-title", text });
     const count = this.filterValues[item.kind]?.get(item.value);
-    if (count) row.createDiv({ cls: "crisp-search-item-accessory", text: `${count.toLocaleString()} 个文件` });
+    if (count) row.createDiv({ cls: "crisp-search-item-accessory", text: t(`${count.toLocaleString()} 个文件`, `${count.toLocaleString()} ${count === 1 ? "file" : "files"}`) });
     return row;
   }
 
@@ -999,9 +1000,9 @@ export class LauncherModal extends Modal {
     row.addClass("is-more");
     row.createDiv("crisp-search-item-text").createSpan({
       cls: "crisp-search-item-title",
-      text: `共 ${item.total.toLocaleString()} 条结果，这里显示前 ${item.shown} 条`,
+      text: t(`共 ${item.total.toLocaleString()} 条结果，这里显示前 ${item.shown} 条`, `${item.total.toLocaleString()} results, showing the first ${item.shown}`),
     });
-    row.createDiv({ cls: "crisp-search-item-accessory", text: "在 Obsidian 搜索中查看" });
+    row.createDiv({ cls: "crisp-search-item-accessory", text: t("在 Obsidian 搜索中查看", "View in Obsidian search") });
     return row;
   }
 
@@ -1014,9 +1015,9 @@ export class LauncherModal extends Modal {
   private renderCreateRow(item: CreateItem, index: number): HTMLElement {
     const row = this.createRow(index, "file-plus");
     const title = row.createDiv("crisp-search-item-text").createSpan("crisp-search-item-title");
-    title.appendText("新建笔记「");
+    title.appendText(t("新建笔记「", "New note \""));
     title.createSpan({ cls: "crisp-search-item-strong", text: item.name });
-    title.appendText("」");
+    title.appendText(t("」", "\""));
     renderKeys(row.createDiv("crisp-search-item-hotkey"), [MODIFIER_KEYS.Shift, "↵"]);
     return row;
   }
@@ -1025,7 +1026,7 @@ export class LauncherModal extends Modal {
     const row = this.createRow(index, "text");
     const title = row.createDiv("crisp-search-item-text").createSpan("crisp-search-item-title crisp-search-item-hit");
     renderHighlighted(title, hit.text, hit.ranges);
-    row.createDiv({ cls: "crisp-search-item-accessory", text: `第 ${hit.line + 1} 行` });
+    row.createDiv({ cls: "crisp-search-item-accessory", text: t(`第 ${hit.line + 1} 行`, `Line ${hit.line + 1}`) });
     return row;
   }
 
@@ -1045,9 +1046,9 @@ export class LauncherModal extends Modal {
     if (scroll) row.scrollIntoView({ block: "nearest" });
     const type = this.items[index].type;
     const labels: Record<Item["type"], string> = {
-      command: "运行", create: "新建", query: "搜索", file: "打开", more: "查看", suggest: "添加", setting: "打开", plugin: "", provider: "打开",
+      command: t("运行", "Run"), create: t("新建", "Create"), query: t("搜索", "Search"), file: t("打开", "Open"), more: t("查看", "View"), suggest: t("添加", "Add"), setting: t("打开", "Open"), plugin: "", provider: t("打开", "Open"),
     };
-    this.primaryLabel?.setText(labels[type] || (this.actionsFor(this.items[index])[0]?.label ?? "打开"));
+    this.primaryLabel?.setText(labels[type] || (this.actionsFor(this.items[index])[0]?.label ?? t("打开", "Open")));
     this.placeMoreButton(row, this.items[index]);
   }
 
@@ -1059,7 +1060,7 @@ export class LauncherModal extends Modal {
       return;
     }
     if (!this.moreButton) {
-      const button = createDiv({ cls: "crisp-search-item-more", attr: { "aria-label": "更多操作", "data-tooltip-position": "top" } });
+      const button = createDiv({ cls: "crisp-search-item-more", attr: { "aria-label": t("更多操作", "More actions"), "data-tooltip-position": "top" } });
       setIcon(button, "more-horizontal");
       // Keeps focus in the field, and keeps the click from also choosing the row.
       button.addEventListener("mousedown", (evt) => evt.preventDefault());
@@ -1095,17 +1096,17 @@ export class LauncherModal extends Modal {
     if (item.type === "query") return this.queryActions as Action[];
     if (item.type === "more") return this.moreActions as Action[];
     if (item.type === "suggest") return this.suggestActions as Action[];
-    if (item.type === "setting") return [{ label: "打开", icon: "settings", keys: ["↵"], run: () => this.openPage(item.page.id) }];
+    if (item.type === "setting") return [{ label: t("打开", "Open"), icon: "settings", keys: ["↵"], run: () => this.openPage(item.page.id) }];
     if (item.type === "plugin") return this.pluginActions(item) as Action[];
-    if (item.type === "provider") return [{ label: "打开", icon: item.provider.icon ?? "arrow-up-right", keys: ["↵"], run: () => this.openProviderItem(item) }];
+    if (item.type === "provider") return [{ label: t("打开", "Open"), icon: item.provider.icon ?? "arrow-up-right", keys: ["↵"], run: () => this.openProviderItem(item) }];
     // Inserting needs a note open in an editor behind the panel.
     const fileActions = this.app.workspace.activeEditor?.editor
       ? this.fileActions
       : this.fileActions.filter((action) => action.keys !== INSERT_KEYS);
-    const more: Action<FileItem> = { label: "更多操作…", icon: "more-horizontal", keys: [], more: true, run: () => this.showMenuAtRow() };
+    const more: Action<FileItem> = { label: t("更多操作…", "More actions…"), icon: "more-horizontal", keys: [], more: true, run: () => this.showMenuAtRow() };
     if (!hasMoreHits(item)) return [...fileActions, more] as Action[];
     const hits: Action<FileItem> = {
-      label: item.result!.hitCount! > MAX_HITS ? `查看前 ${MAX_HITS} 行命中` : `查看全部 ${item.result!.hitCount} 行命中`,
+      label: item.result!.hitCount! > MAX_HITS ? t(`查看前 ${MAX_HITS} 行命中`, `Show first ${MAX_HITS} matching lines`) : t(`查看全部 ${item.result!.hitCount} 行命中`, `Show all ${item.result!.hitCount} matching lines`),
       icon: "list",
       keys: ["→"],
       run: () => this.enterHits(),
@@ -1182,7 +1183,7 @@ export class LauncherModal extends Modal {
     this.close();
     void Promise.resolve()
       .then(() => item.provider.open(item.match.entry.id))
-      .catch((error) => new Notice(`无法打开这条${item.provider.label}：${error instanceof Error ? error.message : String(error)}`));
+      .catch((error) => new Notice(t(`无法打开这条${item.provider.label}：${error instanceof Error ? error.message : String(error)}`, `Couldn't open this ${item.provider.label}: ${error instanceof Error ? error.message : String(error)}`)));
   }
 
   // The sort picked here applies to this panel only; the default lives in the settings.
@@ -1205,24 +1206,24 @@ export class LauncherModal extends Modal {
       menuItem
         .setTitle(
           ready
-            ? `已索引 ${this.plugin.engine.paths().length.toLocaleString()} 个文件`
+            ? t(`已索引 ${this.plugin.engine.paths().length.toLocaleString()} 个文件`, `${this.plugin.engine.paths().length.toLocaleString()} files indexed`)
             : namesReady
-              ? `正文索引中 ${indexed}/${total}`
-              : "正在读取文件名…",
+              ? t(`正文索引中 ${indexed}/${total}`, `Indexing content ${indexed}/${total}`)
+              : t("正在读取文件名…", "Reading file names…"),
         )
         .setIcon("database")
         .setDisabled(true),
     );
     menu.addItem((menuItem) =>
       menuItem
-        .setTitle("重建索引")
+        .setTitle(t("重建索引", "Rebuild index"))
         .setIcon("refresh-cw")
         .onClick(() => void this.plugin.rebuildIndex()),
     );
     menu.addSeparator();
     menu.addItem((menuItem) =>
       menuItem
-        .setTitle("简约模式")
+        .setTitle(t("简约模式", "Compact mode"))
         .setChecked(this.plugin.settings.compactPanel)
         .onClick(() => {
           this.plugin.settings.compactPanel = !this.plugin.settings.compactPanel;
@@ -1231,7 +1232,7 @@ export class LauncherModal extends Modal {
     );
     menu.addItem((menuItem) =>
       menuItem
-        .setTitle("插件设置")
+        .setTitle(t("插件设置", "Plugin settings"))
         .setIcon("settings")
         .onClick(() => {
           this.close();
@@ -1277,7 +1278,7 @@ export class LauncherModal extends Modal {
       await leaf.openFile(file, { active: true });
     } catch (error) {
       console.error("Crisp Search: could not create note", error);
-      new Notice(`新建笔记失败：${error instanceof Error ? error.message : String(error)}`);
+      new Notice(t(`新建笔记失败：${error instanceof Error ? error.message : String(error)}`, `Couldn't create note: ${error instanceof Error ? error.message : String(error)}`));
     }
   }
 
@@ -1287,7 +1288,7 @@ export class LauncherModal extends Modal {
     const items: Item[] = [];
     for (const path of similar) {
       const file = this.app.vault.getAbstractFileByPath(path);
-      if (file instanceof TFile) items.push({ type: "file", section: "已有相近的笔记", file });
+      if (file instanceof TFile) items.push({ type: "file", section: t("已有相近的笔记", "Similar notes"), file });
     }
     if (!items.length) return false;
     this.items = [...items, { ...item, confirmed: true }];
@@ -1302,7 +1303,7 @@ export class LauncherModal extends Modal {
     const runnable = isCommandAvailable(item.command, this.app.workspace.activeEditor);
     this.close();
     if (!runnable || !this.plugin.executeCommand(item.command.id)) {
-      new Notice("这个命令现在无法运行");
+      new Notice(t("这个命令现在无法运行", "This command can't run right now"));
       return;
     }
     this.plugin.recordCommand(item.command.id);
@@ -1310,13 +1311,13 @@ export class LauncherModal extends Modal {
 
   private setHotkey(item: CommandItem): void {
     this.close();
-    if (!openHotkeysFor(this.app, item.command.name)) new Notice("无法打开快捷键设置");
+    if (!openHotkeysFor(this.app, item.command.name)) new Notice(t("无法打开快捷键设置", "Couldn't open hotkey settings"));
   }
 
   private copyCommandId(item: CommandItem): void {
     void navigator.clipboard.writeText(item.command.id).then(
-      () => new Notice("已复制命令 ID"),
-      () => new Notice("复制失败"),
+      () => new Notice(t("已复制命令 ID", "Command ID copied")),
+      () => new Notice(t("复制失败", "Copy failed")),
     );
     this.close();
   }
@@ -1374,14 +1375,14 @@ export class LauncherModal extends Modal {
   private pluginActions(item: PluginItem): Action<PluginItem>[] {
     const { plugin } = item;
     const actions: Action<PluginItem>[] = [];
-    if (plugin.hasSettings) actions.push({ label: "打开设置", icon: "settings", keys: ["↵"], run: () => this.openPage(plugin.id) });
-    if (plugin.enabled) actions.push({ label: "查看命令", icon: "terminal-square", keys: [], run: () => this.showPluginCommands(plugin) });
+    if (plugin.hasSettings) actions.push({ label: t("打开设置", "Open settings"), icon: "settings", keys: ["↵"], run: () => this.openPage(plugin.id) });
+    if (plugin.enabled) actions.push({ label: t("查看命令", "Show commands"), icon: "terminal-square", keys: [], run: () => this.showPluginCommands(plugin) });
     // Switching this panel's own plugin off from inside it would close it mid-action.
     if (plugin.id !== this.plugin.manifest.id || plugin.core) {
       actions.push(
         plugin.enabled
-          ? { label: "停用插件", icon: "power", keys: [], run: () => void this.switchPlugin(plugin, false) }
-          : { label: "启用插件", icon: "power", keys: [], run: () => void this.switchPlugin(plugin, true) },
+          ? { label: t("停用插件", "Disable plugin"), icon: "power", keys: [], run: () => void this.switchPlugin(plugin, false) }
+          : { label: t("启用插件", "Enable plugin"), icon: "power", keys: [], run: () => void this.switchPlugin(plugin, true) },
       );
     }
     if (actions[0]) actions[0] = { ...actions[0], keys: ["↵"] };
@@ -1390,7 +1391,7 @@ export class LauncherModal extends Modal {
 
   private openPage(id: string): void {
     this.close();
-    if (!openSettingPage(this.app, id)) new Notice("无法打开这个设置页");
+    if (!openSettingPage(this.app, id)) new Notice(t("无法打开这个设置页", "Couldn't open this settings page"));
   }
 
   // Commands carry their plugin's name in front, so the command list searched by that name shows them.
@@ -1405,7 +1406,9 @@ export class LauncherModal extends Modal {
 
   private async switchPlugin(plugin: PluginEntry, on: boolean): Promise<void> {
     const done = await setPluginEnabled(this.app, plugin, on);
-    new Notice(done ? `已${on ? "启用" : "停用"} ${plugin.name}` : `无法${on ? "启用" : "停用"} ${plugin.name}`);
+    new Notice(done
+        ? t(`已${on ? "启用" : "停用"} ${plugin.name}`, `${plugin.name} ${on ? "enabled" : "disabled"}`)
+        : t(`无法${on ? "启用" : "停用"} ${plugin.name}`, `Couldn't ${on ? "enable" : "disable"} ${plugin.name}`));
     // Its commands and settings page come and go with it.
     this.hosts = null;
     this.commands = null;
@@ -1436,7 +1439,7 @@ export class LauncherModal extends Modal {
     const wrap = createDiv("crisp-search-orb-wrap");
     bar.after(wrap);
     this.orbEl = wrap;
-    const orb = wrap.createDiv({ cls: "crisp-search-orb", attr: { role: "button", "aria-label": "搜索类型", "aria-haspopup": "true" } });
+    const orb = wrap.createDiv({ cls: "crisp-search-orb", attr: { role: "button", "aria-label": t("搜索类型", "Search type"), "aria-haspopup": "true" } });
     setIcon(orb, SCOPE_ORB_ICON);
     const tray = wrap.createDiv({ cls: "crisp-search-tray", attr: { role: "menu" } });
     this.scopeList()
@@ -1523,11 +1526,11 @@ export class LauncherModal extends Modal {
       }
     }
     if (!compact) {
-      this.input.placeholder = "搜索笔记、内容和命令，输入 / 筛选";
+      this.input.placeholder = t("搜索笔记、内容和命令，输入 / 筛选", "Search notes, content and commands; type / to filter");
       return;
     }
     const label = this.scopeList().find(([scope]) => scope === this.tab)?.[1];
-    this.input.placeholder = this.tab === "all" || !label ? "搜索笔记、内容和命令…" : `搜索${label}…`;
+    this.input.placeholder = this.tab === "all" || !label ? t("搜索笔记、内容和命令…", "Search notes, content and commands…") : t(`搜索${label}…`, `Search ${label.toLowerCase()}…`);
     this.orbEl.toggleClass("is-filtered", this.tab !== "all");
     for (const card of Array.from(this.orbEl.querySelectorAll<HTMLElement>(".crisp-search-card"))) {
       const on = card.dataset.scope === this.tab;
@@ -1546,7 +1549,7 @@ export class LauncherModal extends Modal {
     this.chipsEl.empty();
     this.filters.forEach((filter, index) => {
       const chip = this.chipsEl.createSpan({ cls: "crisp-search-chip", text: filterLabel(filter) });
-      const remove = chip.createSpan({ cls: "crisp-search-chip-remove", attr: { "aria-label": "移除筛选" } });
+      const remove = chip.createSpan({ cls: "crisp-search-chip-remove", attr: { "aria-label": t("移除筛选", "Remove filter") } });
       setIcon(remove, "x");
       remove.addEventListener("click", () => {
         this.filters.splice(index, 1);
@@ -1645,7 +1648,7 @@ export class LauncherModal extends Modal {
     this.rememberQuery();
     this.close();
     if (!editor) {
-      new Notice("没有正在编辑的笔记，无法插入链接");
+      new Notice(t("没有正在编辑的笔记，无法插入链接", "No note is being edited, so the link can't be inserted"));
       return;
     }
     const selection = editor.getSelection();
@@ -1657,8 +1660,8 @@ export class LauncherModal extends Modal {
   private copyLink(item: FileItem): void {
     const link = this.app.fileManager.generateMarkdownLink(item.file, "");
     void navigator.clipboard.writeText(link).then(
-      () => new Notice("已复制链接"),
-      () => new Notice("复制失败"),
+      () => new Notice(t("已复制链接", "Link copied")),
+      () => new Notice(t("复制失败", "Copy failed")),
     );
     this.close();
   }

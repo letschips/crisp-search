@@ -16,6 +16,7 @@ await esbuild.build({
   platform: "node",
   outfile: path.join(outDir, "filters.mjs"),
   logLevel: "error",
+  alias: { obsidian: path.join(root, "tests/fakes/obsidian.mjs") },
 });
 const { splitQuery, matchesFilters, scopeAccepts, suggestValues, filterLabel } = await import(
   pathToFileURL(path.join(outDir, "filters.mjs")).href

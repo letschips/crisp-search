@@ -1,12 +1,14 @@
+import { t } from "./i18n";
+
 export type SortOrder = "recent" | "relevance" | "modified" | "created" | "name";
 
 // Menu and settings order; the first one is the default.
 export const SORT_ORDERS: Record<SortOrder, string> = {
-  recent: "相关度 + 最近修改",
-  relevance: "相关度",
-  modified: "最近修改",
-  created: "最近创建",
-  name: "名称",
+  recent: t("相关度 + 最近修改", "Relevance + recently modified"),
+  relevance: t("相关度", "Relevance"),
+  modified: t("最近修改", "Recently modified"),
+  created: t("最近创建", "Recently created"),
+  name: t("名称", "Name"),
 };
 
 export function isSortOrder(value: unknown): value is SortOrder {

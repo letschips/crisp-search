@@ -1,15 +1,16 @@
 import type { MatchKind } from "./engine";
 import { searchText } from "./search-text";
+import { t } from "./i18n";
 
 export type Scope = "all" | "notes" | "content" | "commands" | "attachments";
 
 // Tab order; the first is where every panel starts.
 export const SCOPES: [Scope, string][] = [
-  ["all", "全部"],
-  ["notes", "笔记"],
-  ["content", "正文"],
-  ["commands", "命令"],
-  ["attachments", "附件"],
+  ["all", t("全部", "All")],
+  ["notes", t("笔记", "Notes")],
+  ["content", t("正文", "Content")],
+  ["commands", t("命令", "Commands")],
+  ["attachments", t("附件", "Attachments")],
 ];
 
 // Files that are notes; everything else is an attachment.
@@ -35,9 +36,9 @@ export interface Filter {
 
 // What the "/" menu offers, in order, with the text each one starts in the field.
 export const FILTER_KINDS: { kind: FilterKind; label: string; prefix: string }[] = [
-  { kind: "tag", label: "标签", prefix: "#" },
-  { kind: "path", label: "文件夹", prefix: "path:" },
-  { kind: "ext", label: "文件类型", prefix: "ext:" },
+  { kind: "tag", label: t("标签", "Tag"), prefix: "#" },
+  { kind: "path", label: t("文件夹", "Folder"), prefix: "path:" },
+  { kind: "ext", label: t("文件类型", "File type"), prefix: "ext:" },
 ];
 
 const TOKEN_RE = /^(#|path:|ext:)(.*)$/i;
