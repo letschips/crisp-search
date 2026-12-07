@@ -106,7 +106,7 @@ Crisp Search 需要激活后才能搜索。未激活时面板只显示激活入�
 
 ## 授权与许可
 
-Crisp Search 是专有商业软件，版权归作者 letschips 所有。详细条款见 [LICENSE](LICENSE)。搜索引擎基于 [MiniSearch](https://github.com/lucaong/minisearch)（MIT），拼音转换基于 [pinyin-pro](https://github.com/zh-lx/pinyin-pro)（MIT）。
+Crisp Search 是专有商业软件，版权归作者 letschips 所有。详细条款见 [LICENSE](LICENSE)。搜索使用本地倒排索引，拼音转换基于 [pinyin-pro](https://github.com/zh-lx/pinyin-pro)（MIT）。
 
 - 作者主页：小红书 [@letschips](https://xhslink.cn/m/3MwtKu4822b)
 - 公众号：来吃薯条儿
