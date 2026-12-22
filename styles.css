@@ -259,6 +259,9 @@ body .crisp-search-container .modal.crisp-search-panel input.crisp-search-input.
   align-items: center;
   gap: 12px;
   height: 44px;
+  /* Rows out of view are not laid out, which halves the cost of each keystroke. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
   padding: 0 14px;
   border-radius: 12px;
   cursor: default;
